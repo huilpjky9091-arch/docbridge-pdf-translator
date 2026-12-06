@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocBridge — แปล PDF อังกฤษเป็นไทย (Zero-Token)</title>
+  <meta name="description" content="เว็บไซต์แปลไฟล์ PDF ภาษาอังกฤษเป็นภาษาไทยแบบไม่เสียค่า Token ใช้งานได้ทันทีบนเบราว์เซอร์" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">DocBridge</span>
+          <span class="brand-sub">EN → TH PDF Translator</span>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="status-chip" title="ใช้งานฟรีบนเบราว์เซอร์ ไม่เสียค่า API Token">
+          <span class="status-dot"></span>
+          Zero-Token Mode
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Upload & Setup Section -->
+    <section id="upload-section" class="upload-section">
+      <div class="hero-copy">
+        <h1>แปลไฟล์ PDF ภาษาอังกฤษเป็นไทย</h1>
+        <p>อัปโหลดเอกสาร PDF เพื่อดึงข้อความและแปลเป็นภาษาไทยแบบเทียบหน้าต่อหน้า — <strong>ไม่เสียค่า Token รายครั้ง</strong></p>
+      </div>
+
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="อัปโหลดไฟล์ PDF">
+        <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
+        <div class="drop-zone-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="drop-title">ลากไฟล์ PDF มาวางที่นี่ หรือ <span class="browse-link">เลือกไฟล์จากเครื่อง</span></p>
+        <p class="drop-hint">รองรับไฟล์ .pdf ที่มีข้อความ (Text-based PDF) ใช้งานได้บน iPad, มือถือ และคอมพิวเตอร์</p>
+      </div>
+
+      <div id="file-preview" class="file-preview hidden">
+        <div class="file-info">
+          <div class="file-badge">PDF</div>
+          <div class="file-details">
+            <span id="file-name" class="file-name">document.pdf</span>
+            <span id="file-size" class="file-size">0 KB</span>
+          </div>
+          <button type="button" id="clear-file-btn" class="btn-ghost" title="เปลี่ยนไฟล์">เปลี่ยนไฟล์</button>
+        </div>
+
+        <div class="options-row">
+          <div class="option-group">
+            <label for="page-range">ช่วงหน้าที่ต้องการแปล (เว้นว่าง = แปลทุกหน้า)</label>
+            <input type="text" id="page-range" placeholder="เช่น 1-5 หรือ 1,3,5" />
+          </div>
+          <button type="button" id="translate-btn" class="btn-primary">
+            <span>เริ่มแปลเป็นภาษาไทย</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="progress-box" class="progress-box hidden" aria-live="polite">
+        <div class="progress-header">
+          <span id="progress-label">กำลังอ่านไฟล์ PDF และแปลภาษา...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <p class="progress-note">กำลังประมวลผลทีละหน้าบนเบราว์เซอร์โดยไม่ใช้ Token</p>
+      </div>
+
+      <div id="error-box" class="error-box hidden" role="alert">
+        <span id="error-message">เกิดข้อผิดพลาด</span>
+      </div>
+    </section>
+
+    <!-- Reader & Translation Workspace -->
+    <section id="reader-section" class="reader-section hidden">
+      <div class="reader-toolbar">
+        <div class="reader-doc-info">
+          <button type="button" id="new-file-btn" class="btn-ghost">← อัปโหลดไฟล์ใหม่</button>
+          <span class="divider"></span>
+          <h2 id="reader-filename" class="reader-filename">document.pdf</h2>
+          <span id="reader-stats" class="reader-stats">0 หน้า</span>
+        </div>
+
+        <div class="reader-controls">
+          <div class="segmented-control" role="group" aria-label="โหมดการแสดงผล">
+            <button type="button" id="view-split-btn" class="seg-btn active">เทียบ 2 ภาษา</button>
+            <button type="button" id="view-thai-btn" class="seg-btn">เฉพาะภาษาไทย</button>
+          </div>
+
+          <div class="export-group">
+            <button type="button" id="copy-all-btn" class="btn-secondary" title="คัดลอกคำแปลทั้งหมด">คัดลอกทั้งหมด</button>
+            <button type="button" id="download-txt-btn" class="btn-secondary" title="ดาวน์โหลดเป็นไฟล์ .txt">ดาวน์โหลด .TXT</button>
+            <button type="button" id="print-pdf-btn" class="btn-primary-sm" title="พิมพ์หรือบันทึกเป็น PDF">บันทึกเป็น PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pages-container" class="pages-container"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status">คัดลอกข้อความแล้ว</div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
